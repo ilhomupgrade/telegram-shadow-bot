@@ -20,6 +20,13 @@ from app.utils.constants import EMOJI
 router = Router()
 logger = logging.getLogger(__name__)
 
+async def safe_callback_answer(callback: CallbackQuery):
+    """Безопасный ответ на callback с обработкой ошибок"""
+    try:
+        await safe_callback_answer(callback)
+    except Exception as e:
+        logger.warning(f"Failed to answer callback: {e}")
+
 @router.message(CommandStart())
 async def start_command(message: Message, state: FSMContext):
     """Обработчик команды /start"""
@@ -52,7 +59,10 @@ async def start_onboarding(callback: CallbackQuery, state: FSMContext):
         reply_markup=get_start_keyboard(step="theory")
     )
     await state.set_state(OnboardingStates.theory)
-    await callback.answer()
+    try:
+        await safe_callback_answer(callback)
+    except Exception as e:
+        logger.warning(f"Failed to answer callback: {e}")
 
 @router.callback_query(F.data == "accept_theory")
 async def accept_theory(callback: CallbackQuery, state: FSMContext):
@@ -62,7 +72,7 @@ async def accept_theory(callback: CallbackQuery, state: FSMContext):
         reply_markup=get_timezone_keyboard()
     )
     await state.set_state(OnboardingStates.timezone)
-    await callback.answer()
+    await safe_callback_answer(callback)
 
 @router.callback_query(F.data.startswith("tz_"))
 async def timezone_selected(callback: CallbackQuery, state: FSMContext):
@@ -75,7 +85,7 @@ async def timezone_selected(callback: CallbackQuery, state: FSMContext):
         reply_markup=get_reminder_time_keyboard()
     )
     await state.set_state(OnboardingStates.reminder_time)
-    await callback.answer()
+    await safe_callback_answer(callback)
 
 @router.callback_query(F.data.startswith("reminder_time_"))
 async def reminder_time_selected(callback: CallbackQuery, state: FSMContext):
@@ -109,7 +119,7 @@ async def reminder_time_selected(callback: CallbackQuery, state: FSMContext):
         reply_markup=get_start_keyboard(step="ready")
     )
     await state.set_state(OnboardingStates.ready)
-    await callback.answer()
+    await safe_callback_answer(callback)
 
 @router.callback_query(F.data == "first_exercise")
 async def first_exercise(callback: CallbackQuery, state: FSMContext):
@@ -117,7 +127,7 @@ async def first_exercise(callback: CallbackQuery, state: FSMContext):
     # Переадресуем на обработчик упражнений
     from app.handlers.daily import show_today_exercise
     await show_today_exercise(callback, state)
-    await callback.answer()
+    await safe_callback_answer(callback)
 
 @router.callback_query(F.data == "main_menu")
 async def main_menu(callback: CallbackQuery, state: FSMContext):
@@ -140,7 +150,7 @@ async def main_menu(callback: CallbackQuery, state: FSMContext):
             reply_markup=get_start_keyboard(is_new_user=True)
         )
 
-    await callback.answer()
+    await safe_callback_answer(callback)
 
 @router.callback_query(F.data == "daily_quote")
 async def daily_quote(callback: CallbackQuery):
@@ -155,4 +165,4 @@ async def daily_quote(callback: CallbackQuery):
         f"— К.Г. Юнг",
         reply_markup=get_start_keyboard()
     )
-    await callback.answer()
+    await safe_callback_answer(callback)
