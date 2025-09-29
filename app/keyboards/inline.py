@@ -186,3 +186,26 @@ def get_navigation_keyboard(current_day: int, total_days: int = 90) -> InlineKey
     ])
 
     return InlineKeyboardMarkup(inline_keyboard=keyboard)
+
+def get_exercise_completed_keyboard(user_current_day: int) -> InlineKeyboardMarkup:
+    """Клавиатура после завершения упражнения"""
+    keyboard = []
+
+    # Проверяем, есть ли следующее упражнение (максимум 90 дней)
+    if user_current_day <= 90:
+        keyboard.append([
+            InlineKeyboardButton(
+                text=f"{EMOJI['arrow_forward']} Следующее упражнение",
+                callback_data="next_exercise"
+            )
+        ])
+
+    keyboard.extend([
+        [
+            InlineKeyboardButton(text=f"{EMOJI['progress']} Мой прогресс", callback_data="view_progress"),
+            InlineKeyboardButton(text=f"{EMOJI['book']} Журнал", callback_data="view_journal")
+        ],
+        [InlineKeyboardButton(text=f"{EMOJI['home']} Главное меню", callback_data="main_menu")]
+    ])
+
+    return InlineKeyboardMarkup(inline_keyboard=keyboard)

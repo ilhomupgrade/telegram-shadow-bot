@@ -12,7 +12,8 @@ from app.keyboards.inline import (
     get_exercise_keyboard,
     get_mood_keyboard,
     get_start_keyboard,
-    get_skip_keyboard
+    get_skip_keyboard,
+    get_exercise_completed_keyboard
 )
 from app.services.user_service import UserService
 from app.services.exercise_service import ExerciseService
@@ -216,7 +217,7 @@ async def complete_exercise(callback: CallbackQuery, state: FSMContext):
 
     await callback.message.edit_text(
         completion_text,
-        reply_markup=get_start_keyboard()
+        reply_markup=get_exercise_completed_keyboard(user.current_day)
     )
 
     await state.clear()
@@ -274,3 +275,34 @@ async def check_achievements(user, progress) -> str:
         achievements_text = f"{EMOJI['crown']} <b>Достижение:</b> Мастер Тени! 👑\n\n"
 
     return achievements_text
+
+@router.callback_query(F.data == "next_exercise")
+async def next_exercise(callback: CallbackQuery, state: FSMContext):
+    """Переход к следующему упражнению"""
+    user_service = UserService()
+    user = await user_service.get_user_by_telegram_id(callback.from_user.id)
+
+    if not user:
+        await callback.answer("Пользователь не найден", show_alert=True)
+        return
+
+    # Проверяем, есть ли следующее упражнение
+    if user.current_day > 90:
+        await callback.message.edit_text(
+            f"{EMOJI['trophy']} <b>Поздравляем!</b>\n\n"
+            f"Вы завершили все 90 упражнений программы \"Тень\"!\n"
+            f"Это невероятное достижение в познании себя. 👑\n\n"
+            f"{EMOJI['star']} Теперь вы можете:\n"
+            f"• Просматривать свой журнал размышлений\n"
+            f"• Экспортировать данные\n"
+            f"• Повторять понравившиеся упражнения",
+            reply_markup=get_start_keyboard()
+        )
+        await callback.answer()
+        return
+
+    # Переходим к следующему упражнению
+    await show_today_exercise(callback, state)
+    await callback.answer()
+
+    logger.info(f"User {user.telegram_id} requested next exercise (day {user.current_day})")
