@@ -1,0 +1,50 @@
+# Telegram Bot Configuration
+telegram:
+  token: "YOUR_BOT_TOKEN_HERE"
+  webhook_url: "https://your-domain.com/webhook"  # Для production
+  webhook_port: 8443
+  polling: true  # Использовать polling вместо webhook для разработки
+
+# AI Services
+ai:
+  openai:
+    api_key: "YOUR_OPENAI_API_KEY"
+    model: "gpt-3.5-turbo"
+    max_tokens: 1000
+    temperature: 0.7
+
+  anthropic:
+    api_key: "YOUR_ANTHROPIC_API_KEY"
+    model: "claude-3-haiku-20240307"
+    max_tokens: 1000
+
+# Database
+database:
+  type: "sqlite"
+  path: "data/bot.db"
+
+# Logging
+logging:
+  level: "INFO"
+  file: "logs/bot.log"
+  max_size: "10MB"
+  backup_count: 5
+
+# Bot Settings
+bot:
+  admin_ids: [123456789]  # ID администраторов
+  max_message_length: 4000
+  rate_limit:
+    requests_per_minute: 20
+    requests_per_hour: 100
+
+  # Настройки AI
+  default_ai_provider: "openai"
+  context_length: 10  # Количество сообщений в контексте
+
+# Features
+features:
+  image_generation: true
+  document_processing: true
+  voice_messages: false
+  analytics: true

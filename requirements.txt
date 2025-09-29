@@ -1,0 +1,29 @@
+# Telegram Bot Framework
+aiogram==3.22.0
+
+# Database
+sqlalchemy==2.0.23
+alembic==1.13.1
+aiosqlite==0.19.0
+greenlet==3.0.3
+
+# Scheduling
+APScheduler==3.10.4
+
+# Configuration
+python-dotenv==1.0.1
+pyyaml==6.0.2
+
+# Utilities
+pytz==2023.3
+aiofiles==23.2.1
+
+# Logging
+loguru==0.7.2
+
+# AI Libraries (optional for MVP)
+openai==1.51.0
+
+# Development
+pytest==8.3.3
+black==24.10.0
